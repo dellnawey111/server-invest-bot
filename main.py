@@ -3,7 +3,7 @@ import os
 import sqlite3
 from aiogram import Bot, Dispatcher, types, F
 from aiogram.filters import CommandStart, Command
-from aiogram.types import InlineKeyboardMarkup, InlineKeyboardButton, FSInputFile
+from aiogram.types import InlineKeyboardMarkup, InlineKeyboardButton, FSInputFile, Message
 from aiogram.client.default import DefaultBotProperties
 from aiogram.enums import ParseMode
 from aiogram.fsm.context import FSMContext
@@ -13,17 +13,16 @@ from aiogram.fsm.state import State, StatesGroup
 # НАСТРОЙКИ
 # ═══════════════════════════════════════════════════════════
 BOT_TOKEN = os.getenv("BOT_TOKEN")
-ADMIN_ID = int(os.getenv("ADMIN_ID", "0")) # Твой ID (добавь в Railway переменные!)
+ADMIN_ID = int(os.getenv("ADMIN_ID", "0")) # Твой ID
 
 bot = Bot(token=BOT_TOKEN, default=DefaultBotProperties(parse_mode=ParseMode.HTML))
 dp = Dispatcher()
 
-# Состояния для FSM (рассылка)
+# Состояния для FSM
 class AdminStates(StatesGroup):
     waiting_for_broadcast = State()
     waiting_for_buttons = State()
 
-# Глобальные переменные
 broadcast_message_id = None
 broadcast_chat_id = None
 broadcast_keyboard = None
@@ -56,11 +55,10 @@ def get_all_users():
 init_db()
 
 # ═══════════════════════════════════════════════════════════
-# ПОЛЬЗОВАТЕЛИ (СТАРТ)
+# ПОЛЬЗОВАТЕЛИ
 # ═══════════════════════════════════════════════════════════
 @dp.message(CommandStart())
 async def start_command(message: types.Message):
-    # Записываем в базу каждого, кто нажал /start
     add_user(message.chat.id)
 
     caption_text = (
@@ -96,7 +94,7 @@ async def start_command(message: types.Message):
         await message.answer(text=caption_text, reply_markup=keyboard)
 
 # ═══════════════════════════════════════════════════════════
-# АДМИН-ПАНЕЛЬ (В ОСНОВНОМ БОТЕ)
+# АДМИН-ПАНЕЛЬ
 # ═══════════════════════════════════════════════════════════
 @dp.message(Command("admin"), F.from_user.id == ADMIN_ID)
 async def admin_panel(message: Message):
@@ -211,7 +209,7 @@ async def execute_broadcast(callback: types.CallbackQuery, state: FSMContext):
                 reply_markup=broadcast_keyboard
             )
             success += 1
-            await asyncio.sleep(0.05) # Задержка от бана
+            await asyncio.sleep(0.05)
         except Exception as e:
             failed += 1
             print(f"Ошибка для {chat_id}: {e}")
